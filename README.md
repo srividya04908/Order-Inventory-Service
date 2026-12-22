@@ -1,5 +1,9 @@
 # Order and Inventory Service
 
+**Live Application:** [https://order-inventory-service-pv56.onrender.com/](https://order-inventory-service-pv56.onrender.com/)
+
+This is the deployed **Order and Inventory Service**, publicly accessible via HTTPS on Render (includes the interactive dashboard UI, `/health` check, and REST API endpoints). *(Note: Render free-tier instances may take ~50 seconds to wake after idle.)*
+
 A self-contained, runnable **Order and Inventory Service** implemented in **Python 3 (standard library only, zero third-party dependencies)** with real ACID relational transactions, atomic multi-item stock reservation, idempotent order creation, exact-once cancellation stock restoration, and an append-only inventory audit ledger.
 
 > **Database choice & environment note:** PostgreSQL and Docker are not installed in this environment, so the live runnable service uses **SQLite 3.50.4** configured in **WAL mode** with `PRAGMA synchronous = FULL`, `PRAGMA foreign_keys = ON`, `CHECK (available_qty >= 0)` constraints, and explicit `BEGIN IMMEDIATE` transactions. Equivalent **PostgreSQL 14+ migrations** (`migrations/postgres/`) and a **`docker-compose.yml`** are included for local PostgreSQL provisioning, though they were not executed against a live PostgreSQL server here.
