@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Order &amp; Inventory Service</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .title p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+    }
+    .dot.bad { background: var(--err); }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-full { grid-column: 1 / -1; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 600;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.82rem; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-low { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
+    .badge-out { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-info { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
+    button {
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger {
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    button.danger:hover { border-color: var(--err); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    input, select {
+      font: inherit;
+      font-size: 0.84rem;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .form-row label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-width: 112px;
+    }
+    .form-row input.grow { flex: 1; min-width: 150px; }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .item-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .item-row select { flex: 1; }
+    .item-row input[type="number"] { width: 76px; }
+    .btn-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    pre.console {
+      margin: 12px 0 0;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .right { text-align: right; }
+    .status-line {
+      font-size: 0.8rem;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .status-line.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .status-line.err { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .status-line.warn { border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { font-size: 0.78rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="title">
+        <h1>Order &amp; Inventory Service</h1>
+        <p>Transactional SQLite WAL &middot; Atomic stock reservation &middot; Idempotent orders</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div class="links">
+          <a href="/health" target="_blank">/health</a>
+          <a href="/api/v1/products" target="_blank">/api/v1/products</a>
+          <a href="/api/v1/orders" target="_blank">/api/v1/orders</a>
+        </div>
+        <div class="health-pill" id="healthPill">
+          <span class="dot" id="healthDot"></span>
+          <span id="healthText">Checking...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-head">
+        <h2>Products &amp; Live Inventory</h2>
+        <button id="refreshBtn" type="button">Refresh</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th class="right">Price (₹)</th>
+              <th class="right">Avail</th>
+              <th class="right">Resv</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody">
+            <tr><td colspan="6" class="muted">Loading products...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="raceBox" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="card-head" style="margin-bottom:6px;">
+          <h2 style="font-size:0.9rem;">Concurrency Race Test</h2>
+          <div class="btn-bar" style="margin-top:0;">
+            <select id="raceProduct" aria-label="Race test product"></select>
+            <input id="raceBuyers" type="number" min="2" max="30" value="10" style="width:68px;" aria-label="Number of concurrent buyers" />
+            <button id="raceBtn" class="primary" type="button">Fire Simultaneous Orders</button>
+          </div>
+        </div>
+        <div id="raceSummary" class="muted">Sends N parallel <span class="mono">POST /api/v1/orders</span> requests with unique keys to prove stock never drops below 0.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Create Order (Idempotent)</h2>
+        <button id="newKeyBtn" type="button">New Key</button>
+      </div>
+      <div class="form-row">
+        <label for="customerInput">Customer ID</label>
+        <input id="customerInput" class="grow" value="cust-demo" placeholder="Optional customer ID" />
+      </div>
+      <div class="form-row">
+        <label for="idemInput">Idempotency-Key</label>
+        <input id="idemInput" class="grow mono" />
+      </div>
+      <div class="muted" style="margin-bottom:6px;">Order items (atomic all-or-nothing reservation):</div>
+      <div class="item-list" id="itemList"></div>
+      <div class="btn-bar">
+        <button id="addItemBtn" type="button">+ Add Item</button>
+        <button id="submitOrderBtn" class="primary" type="button">Create Order</button>
+        <button id="replayBtn" type="button" title="Resend the exact same payload and Idempotency-Key">Replay Same Key</button>
+      </div>
+      <div id="actionStatus" class="status-line" style="display:none;"></div>
+      <pre id="responseConsole" class="console">// API responses appear here</pre>
+    </section>
+
+    <section class="card card-full">
+      <div class="card-head">
+        <h2>Orders</h2>
+        <div class="btn-bar" style="margin-top:0;">
+          <select id="orderFilter">
+            <option value="">All statuses</option>
+            <option value="CONFIRMED">CONFIRMED</option>
+            <option value="CANCELLED">CANCELLED</option>
+            <option value="FULFILLED">FULFILLED</option>
+          </select>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Status</th>
+              <th>Items</th>
+              <th class="right">Total (₹)</th>
+              <th>Idempotency-Key</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr><td colspan="6" class="muted">No orders yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card card-full" id="ledgerCard" style="display:none;">
+      <div class="card-head">
+        <h2 id="ledgerTitle">Inventory Audit Ledger</h2>
+        <button id="closeLedgerBtn" type="button">Close</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Reason</th>
+              <th class="right">Δ Available</th>
+              <th class="right">Δ Reserved</th>
+              <th>Order ID</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = { products: [], orders: [], lastOrderBody: null, lastOrderKey: null };
+
+    const $ = (id) => document.getElementById(id);
+    const fmtINR = (cents) => "₹" + (cents / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const genKey = () => "ui-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showResult(label, status, headers, data) {
+      const box = $("actionStatus");
+      box.style.display = "block";
+      const replay = headers && headers.get("Idempotent-Replay") === "true";
+      let cls = status >= 200 && status < 300 ? "ok" : (status === 409 ? "warn" : "err");
+      let extra = replay ? " (Idempotent-Replay: true)" : "";
+      box.className = "status-line " + cls;
+      box.textContent = `${label} → HTTP ${status}${extra}`;
+      $("responseConsole").textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function api(method, path, body, extraHeaders) {
+      const headers = Object.assign({}, extraHeaders || {});
+      const opts = { method, headers };
+      if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(path, opts);
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+      return { status: res.status, headers: res.headers, data };
+    }
+
+    async function loadHealth() {
+      try {
+        const { status, data } = await api("GET", "/health");
+        if (status === 200 && data.status === "ok") {
+          $("healthDot").className = "dot";
+          $("healthText").textContent = `OK · ${data.backend} (${data.journal_mode}) · ${data.product_count} products · ${data.order_count} orders`;
+        } else {
+          $("healthDot").className = "dot bad";
+          $("healthText").textContent = "Degraded";
+        }
+      } catch (e) {
+        $("healthDot").className = "dot bad";
+        $("healthText").textContent = "Offline";
+      }
+    }
+
+    function renderProducts() {
+      const tbody = $("productsBody");
+      if (!state.products.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">No products found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.products.map((p) => {
+        const badge = p.available_qty === 0
+          ? '<span class="badge badge-out">Out</span>'
+          : (p.available_qty <= 2 ? '<span class="badge badge-low">Low</span>' : '<span class="badge badge-ok">In stock</span>');
+        return `<tr>
+          <td><div style="font-weight:600;">${esc(p.name)}</div><div class="mono muted">${esc(p.id)}</div></td>
+          <td class="right mono">${fmtINR(p.price_cents)}</td>
+          <td class="right mono"><strong>${p.available_qty}</strong></td>
+          <td class="right mono muted">${p.reserved_qty}</td>
+          <td>${badge}</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button type="button" onclick="restock('${esc(p.id)}')">+5</button>
+              <button type="button" onclick="viewLedger('${esc(p.id)}')">Ledger</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+
+      const raceSel = $("raceProduct");
+      const prev = raceSel.value || "PROD-004";
+      raceSel.innerHTML = state.products.map((p) =>
+        `<option value="${esc(p.id)}">${esc(p.id)} (avail: ${p.available_qty})</option>`
+      ).join("");
+      if (state.products.some((p) => p.id === prev)) raceSel.value = prev;
+
+      document.querySelectorAll(".item-row select").forEach((sel) => {
+        const cur = sel.value;
+        sel.innerHTML = state.products.map((p) =>
+          `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)} (${p.available_qty} avail)</option>`
+        ).join("");
+        if (cur && state.products.some((p) => p.id === cur)) sel.value = cur;
+      });
+    }
+
+    function renderOrders() {
+      const tbody = $("ordersBody");
+      if (!state.orders.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">No orders yet. Create one above to test reservation, replay, and cancellation.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.orders.map((o) => {
+        const cls = o.status === "CONFIRMED" ? "badge-ok" : (o.status === "FULFILLED" ? "badge-info" : "badge-out");
+        const itemsText = o.items.map((i) => `${esc(i.product_id)}×${i.quantity}`).join(", ");
+        const cancelLabel = o.status === "CANCELLED" ? "Cancel Again" : "Cancel";
+        return `<tr>
+          <td class="mono">${esc(o.id.slice(0, 13))}…</td>
+          <td><span class="badge ${cls}">${esc(o.status)}</span></td>
+          <td class="mono">${itemsText}</td>
+          <td class="right mono">${fmtINR(o.total_cents)}</td>
+          <td class="mono muted">${esc(o.idempotency_key)}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="danger" onclick="cancelOrder('${esc(o.id)}')">${cancelLabel}</button>
+              <button type="button" onclick="fulfillOrder('${esc(o.id)}')">Fulfill</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function refreshAll() {
+      const filter = $("orderFilter").value;
+      const [prodRes, ordRes] = await Promise.all([
+        api("GET", "/api/v1/products"),
+        api("GET", "/api/v1/orders" + (filter ? `?status=${encodeURIComponent(filter)}` : "")),
+        loadHealth(),
+      ]);
+      if (prodRes.status === 200) state.products = prodRes.data.products || [];
+      if (ordRes.status === 200) state.orders = ordRes.data.orders || [];
+      renderProducts();
+      renderOrders();
+    }
+
+    function addItemRow(productId = "", qty = 1) {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      const sel = document.createElement("select");
+      sel.innerHTML = state.products.map((p) =>
+        `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.name)} (${p.available_qty} avail)</option>`
+      ).join("");
+      if (productId) sel.value = productId;
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "1";
+      inp.value = String(qty);
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.textContent = "×";
+      rm.onclick = () => {
+        if ($("itemList").children.length > 1) row.remove();
+      };
+      row.append(sel, inp, rm);
+      $("itemList").appendChild(row);
+    }
+
+    function collectOrderBody() {
+      const customer_id = $("customerInput").value.trim();
+      const items = Array.from(document.querySelectorAll(".item-row")).map((row) => ({
+        product_id: row.querySelector("select").value,
+        quantity: parseInt(row.querySelector("input").value, 10),
+      }));
+      const body = { items };
+      if (customer_id) body.customer_id = customer_id;
+      return body;
+    }
+
+    async function submitOrder(body, key, label) {
+      const { status, headers, data } = await api("POST", "/api/v1/orders", body, { "Idempotency-Key": key });
+      showResult(label, status, headers, data);
+      await refreshAll();
+    }
+
+    window.restock = async (pid) => {
+      const { status, headers, data } = await api("POST", `/api/v1/products/${encodeURIComponent(pid)}/restock`, { quantity: 5 });
+      showResult(`Restock ${pid} (+5)`, status, headers, data);
+      await refreshAll();
+    };
+
+    window.cancelOrder = async (oid) => {
+      const { status, headers, data } = await api("POST", `/api/v1/orders/${encodeURIComponent(oid)}/cancel`, { reason: "Cancelled from UI" });
+      showResult(`Cancel ${oid.slice(0, 8)}`, status, headers, data);
+      await refreshAll();
+    };
+
+    window.fulfillOrder = async (oid) => {
+      const { status, headers, data } = await api("PATCH", `/api/v1/orders/${encodeURIComponent(oid)}/status`, { status: "FULFILLED" });
+      showResult(`Fulfill ${oid.slice(0, 8)}`, status, headers, data);
+      await refreshAll();
+    };
+
+    window.viewLedger = async (pid) => {
+      const { status, data } = await api("GET", `/api/v1/products/${encodeURIComponent(pid)}/ledger`);
+      if (status !== 200) return;
+      $("ledgerCard").style.display = "block";
+      $("ledgerTitle").textContent = `Inventory Audit Ledger — ${pid} (${data.count} entries)`;
+      $("ledgerBody").innerHTML = (data.entries || []).map((e) => `<tr>
+        <td class="mono muted">${e.id}</td>
+        <td class="mono">${esc(e.reason)}</td>
+        <td class="right mono" style="color:${e.delta_available >= 0 ? '#86efac' : '#fca5a5'}">${e.delta_available >= 0 ? '+' : ''}${e.delta_available}</td>
+        <td class="right mono muted">${e.delta_reserved >= 0 ? '+' : ''}${e.delta_reserved}</td>
+        <td class="mono muted">${e.order_id ? esc(e.order_id.slice(0, 13)) + '…' : '—'}</td>
+        <td class="mono muted">${esc(e.created_at)}</td>
+      </tr>`).join("");
+      $("ledgerCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+
+    $("refreshBtn").onclick = refreshAll;
+    $("orderFilter").onchange = refreshAll;
+    $("closeLedgerBtn").onclick = () => { $("ledgerCard").style.display = "none"; };
+    $("newKeyBtn").onclick = () => { $("idemInput").value = genKey(); };
+    $("addItemBtn").onclick = () => addItemRow();
+
+    $("submitOrderBtn").onclick = async () => {
+      const key = $("idemInput").value.trim();
+      const body = collectOrderBody();
+      state.lastOrderBody = body;
+      state.lastOrderKey = key;
+      await submitOrder(body, key, "Create Order");
+    };
+
+    $("replayBtn").onclick = async () => {
+      const key = state.lastOrderKey || $("idemInput").value.trim();
+      const body = state.lastOrderBody || collectOrderBody();
+      await submitOrder(body, key, "Replay Same Key");
+    };
+
+    $("raceBtn").onclick = async () => {
+      const pid = $("raceProduct").value;
+      const n = Math.max(2, Math.min(30, parseInt($("raceBuyers").value, 10) || 10));
+      $("raceBtn").disabled = true;
+      $("raceSummary").textContent = `Firing ${n} simultaneous orders for 1× ${pid}...`;
+      const runTag = Date.now().toString(36);
+      const t0 = performance.now();
+      const results = await Promise.all(
+        Array.from({ length: n }, (_, i) =>
+          api("POST", "/api/v1/orders",
+            { customer_id: `race-${i + 1}`, items: [{ product_id: pid, quantity: 1 }] },
+            { "Idempotency-Key": `race-${pid}-${runTag}-${i}` }
+          )
+        )
+      );
+      const ms = Math.round(performance.now() - t0);
+      const ok = results.filter((r) => r.status === 201).length;
+      const conflict = results.filter((r) => r.status === 409).length;
+      const other = results.length - ok - conflict;
+      $("raceSummary").innerHTML =
+        `Completed in <strong>${ms} ms</strong>: <span class="badge badge-ok">${ok} × 201 Created</span> ` +
+        `<span class="badge badge-low">${conflict} × 409 Conflict</span>` +
+        (other ? ` <span class="badge badge-out">${other} other</span>` : "");
+      showResult(`Race Test (${n} buyers for ${pid})`, ok > 0 ? 201 : 409, null, {
+        product_id: pid, buyers: n, elapsed_ms: ms, created_201: ok, conflict_409: conflict, other,
+      });
+      $("raceBtn").disabled = false;
+      await refreshAll();
+    };
+
+    (async () => {
+      $("idemInput").value = genKey();
+      await refreshAll();
+      addItemRow("PROD-001", 1);
+    })();
+  </script>
+</body>
+</html>

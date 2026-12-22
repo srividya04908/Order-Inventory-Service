@@ -1,0 +1,16 @@
+# Order and Inventory Service
+
+[project]
+name = "order-inventory-service"
+version = "1.0.0"
+description = "Transactional Order and Inventory Service with atomic stock reservation, idempotent order creation, and crash-safe persistence."
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = []
+
+[project.scripts]
+order-inventory-service = "order_service.server:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

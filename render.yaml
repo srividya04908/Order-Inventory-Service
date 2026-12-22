@@ -1,0 +1,32 @@
+# Render Blueprint for Order and Inventory Service + PostgreSQL.
+# Deploy from GitHub via Render Dashboard -> New -> Blueprint.
+
+databases:
+  - name: order-inventory-db
+    databaseName: order_inventory
+    user: order_app
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: order-inventory-service
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: pip install -r requirements.txt
+    startCommand: PYTHONPATH=src python -m order_service --host 0.0.0.0
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: order-inventory-db
+          property: connectionString
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PYTHONPATH
+        value: src
+      - key: ORDER_SERVICE_AUTO_MIGRATE
+        value: "true"

@@ -1,0 +1,29 @@
+# Local development PostgreSQL database setup.
+# Boots PostgreSQL 16 and automatically applies migrations/postgres/*.sql on first init.
+#
+# Note: The runnable Python stdlib service currently executes against SQLite 3.50 (WAL mode)
+# because neither Docker nor PostgreSQL is installed in the build environment.
+# See README.md for how the schema, constraints, and locking strategy map to PostgreSQL.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: order-inventory-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-order_inventory}
+      POSTGRES_USER: ${POSTGRES_USER:-order_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-order_app_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-order_app} -d ${POSTGRES_DB:-order_inventory}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

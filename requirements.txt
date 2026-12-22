@@ -1,0 +1,3 @@
+# Production dependency for PostgreSQL connectivity on Render (binary wheels included).
+# Local SQLite mode continues to work with Python standard library only.
+psycopg[binary]>=3.2,<4.0
