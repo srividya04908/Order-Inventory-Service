@@ -6,17 +6,17 @@
   <title>Order &amp; Inventory Service</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1220;
-      --border: #334155;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --err: #dc2626;
       --radius: 10px;
     }
     * { box-sizing: border-box; }
@@ -29,7 +29,7 @@
     }
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       position: sticky;
       top: 0;
       z-index: 10;
@@ -131,35 +131,35 @@
       font-size: 0.74rem;
       font-weight: 600;
     }
-    .badge-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; }
-    .badge-low { background: rgba(245, 158, 11, 0.18); color: #fde68a; }
-    .badge-out { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .badge-info { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-low { background: #fef3c7; color: #92400e; }
+    .badge-out { background: #fee2e2; color: #991b1b; }
+    .badge-info { background: #e0f2fe; color: #075985; }
     button {
       font: inherit;
       font-size: 0.8rem;
       font-weight: 500;
       padding: 6px 10px;
       border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
       color: var(--text);
       cursor: pointer;
       transition: background 0.12s, border-color 0.12s;
     }
-    button:hover { border-color: var(--accent); }
+    button:hover { background: var(--surface-2); border-color: var(--accent); }
     button.primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #082f49;
+      color: #ffffff;
       font-weight: 600;
     }
     button.primary:hover { background: var(--accent-hover); }
     button.danger {
-      border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
+      border-color: #fca5a5;
+      color: #b91c1c;
     }
-    button.danger:hover { border-color: var(--err); }
+    button.danger:hover { background: #fef2f2; border-color: var(--err); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
     input, select {
       font: inherit;
@@ -229,9 +229,9 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
-    .status-line.ok { border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
-    .status-line.err { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
-    .status-line.warn { border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    .status-line.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .status-line.err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .status-line.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
     .links { font-size: 0.78rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
@@ -568,7 +568,7 @@
       $("ledgerBody").innerHTML = (data.entries || []).map((e) => `<tr>
         <td class="mono muted">${e.id}</td>
         <td class="mono">${esc(e.reason)}</td>
-        <td class="right mono" style="color:${e.delta_available >= 0 ? '#86efac' : '#fca5a5'}">${e.delta_available >= 0 ? '+' : ''}${e.delta_available}</td>
+        <td class="right mono" style="color:${e.delta_available >= 0 ? '#15803d' : '#b91c1c'};font-weight:600;">${e.delta_available >= 0 ? '+' : ''}${e.delta_available}</td>
         <td class="right mono muted">${e.delta_reserved >= 0 ? '+' : ''}${e.delta_reserved}</td>
         <td class="mono muted">${e.order_id ? esc(e.order_id.slice(0, 13)) + '…' : '—'}</td>
         <td class="mono muted">${esc(e.created_at)}</td>
