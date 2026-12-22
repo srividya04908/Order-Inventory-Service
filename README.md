@@ -1,6 +1,6 @@
 # Order and Inventory Service
 
-**Live Application:** [https://order-inventory-service-pv56.onrender.com/](https://order-inventory-service-pv56.onrender.com/)
+**Live Application:** https://order-inventory-service-pv56.onrender.com/
 
 This is the deployed **Order and Inventory Service**, publicly accessible via HTTPS on Render (includes the interactive dashboard UI, `/health` check, and REST API endpoints). *(Note: Render free-tier instances may take ~50 seconds to wake after idle.)*
 
